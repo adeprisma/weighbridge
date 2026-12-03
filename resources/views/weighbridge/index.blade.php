@@ -198,6 +198,34 @@
                                                 Terbitkan Surat Jalan
                                             </button>
                                         </form>
+
+                                        <div class="pt-1 border-t border-gray-100 space-y-1.5">
+                                            <details class="text-xs">
+                                                <summary class="cursor-pointer text-gray-600 hover:text-gray-900 font-medium select-none">
+                                                    Edit Tiket
+                                                </summary>
+                                                <form action="{{ route('tickets.update', $ticket) }}" method="POST" class="mt-1.5 space-y-1.5 bg-gray-50 p-2 rounded border border-gray-200">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    @if ($ticket->status === 'pending_weighing')
+                                                        <select name="truck_id" class="w-full rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
+                                                            @foreach ($trucks as $truck)
+                                                                <option value="{{ $truck->id }}" @selected($truck->id === $ticket->truck_id)>
+                                                                    {{ $truck->plate_number }} (Tare {{ number_format($truck->tare_weight_kg) }} kg)
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    @endif
+                                                    <input type="text" name="notes" value="{{ $ticket->notes }}"
+                                                           placeholder="Catatan tiket"
+                                                           class="w-full rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
+                                                    <button type="submit"
+                                                            class="w-full bg-gray-800 hover:bg-gray-900 text-white px-2.5 py-1 rounded text-xs font-medium">
+                                                        Simpan Perubahan
+                                                    </button>
+                                                </form>
+                                            </details>
+                                        </div>
                                     @else
                                         <span class="text-xs text-gray-600 font-mono">
                                             {{ $ticket->deliveryNote?->delivery_number }}
@@ -246,7 +274,7 @@
                                         {{ $so->status }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 space-y-2">
                                     <form action="{{ route('sales-orders.next-ticket', $so) }}" method="POST" class="flex items-center gap-1.5">
                                         @csrf
                                         <select name="truck_id" class="rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
@@ -261,6 +289,39 @@
                                             Buat Tiket Sisa
                                         </button>
                                     </form>
+
+                                    <div class="flex items-start gap-2 pt-1 border-t border-gray-100">
+                                        <details class="flex-1 text-xs">
+                                            <summary class="cursor-pointer text-gray-600 hover:text-gray-900 font-medium select-none">
+                                                Edit SO
+                                            </summary>
+                                            <form action="{{ route('sales-orders.update', $so) }}" method="POST" class="mt-1.5 space-y-1.5 bg-gray-50 p-2 rounded border border-gray-200">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="text" name="customer_name" value="{{ $so->customer_name }}" required
+                                                       placeholder="Nama Customer"
+                                                       class="w-full rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
+                                                <input type="text" name="item_name" value="{{ $so->item_name }}" required
+                                                       placeholder="Nama Barang"
+                                                       class="w-full rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
+                                                <input type="number" name="ordered_qty_kg" value="{{ $so->ordered_qty_kg }}" step="0.01" required
+                                                       placeholder="Qty Order (kg)"
+                                                       class="w-full rounded border border-gray-300 px-2 py-1 text-xs bg-white focus:outline-none focus:border-gray-500">
+                                                <button type="submit"
+                                                        class="w-full bg-gray-800 hover:bg-gray-900 text-white px-2.5 py-1 rounded text-xs font-medium">
+                                                    Simpan SO
+                                                </button>
+                                            </form>
+                                        </details>
+
+                                        <form action="{{ route('sales-orders.cancel', $so) }}" method="POST">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="bg-white hover:bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap">
+                                                Cancel SO
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
