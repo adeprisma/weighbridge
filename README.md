@@ -36,3 +36,24 @@ Di sisi lain, sopir mendesak agar surat jalan segera dicetak karena mengejar jad
    git commit -m "Selesai tes coding weighbridge"
    git push -u origin dev_nama_kandidat
    ```
+
+---
+
+### Laporan Pos Timbangan (SQL Query — DBeaver)
+Query untuk menampilkan seluruh aktivitas timbangan (tetap menampilkan tiket meskipun Surat Jalan belum terbit menggunakan `LEFT JOIN`):
+
+```sql
+SELECT
+    wt.ticket_number AS nomor_tiket,
+    so.so_number AS nomor_so,
+    so.customer_name AS nama_customer,
+    t.plate_number AS plat_nomor_truk,
+    wt.net_weight_kg AS berat_bersih_kg,
+    wt.status AS status_tiket,
+    dn.delivery_number AS nomor_surat_jalan
+FROM weighbridge_tickets wt
+INNER JOIN sales_orders so ON so.id = wt.sales_order_id
+INNER JOIN trucks t ON t.id = wt.truck_id
+LEFT JOIN delivery_notes dn ON dn.weighbridge_ticket_id = wt.id
+ORDER BY wt.id ASC;
+```
